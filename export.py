@@ -32,8 +32,15 @@ def rows(p,ts,k):
         track.append([round(t-t0),k]+f(x[:3],0)+f(np.linalg.cholesky(v).ravel(),0)+[round(float(np.linalg.norm(x[:3]-T(t))),1)])
 for k,p in enumerate(H):
     a=p.S[-1][-1]['t']; b=H[k+1].S[-1][0]['t'] if k+1<len(H) else end-60; rows(p,np.r_[np.arange(a,b,1200.),b],k)
+# the same, with the radio telescope added
+import fuse
+O=pickle.load(open('scratch/fused.pkl','rb')); sf=json.load(open('data/score_fused.json')); photo=track; track=[]
+for i,(kind,a,z) in enumerate(O):
+    k=max(j for j,p in enumerate(H) if p.S[-1][-1]['t']<=a+1); b=O[i+1][1] if i+1<len(O) else end-60
+    nx=H[k+1].S[-1][0]['t'] if k+1<len(H) else end-60; b=min(b,nx) if a<nx else a+1; ts=np.unique(np.r_[np.arange(a,b,1200.),b]); rows(z,ts,k)
+radio2,track=track,photo; passes=[[round(b['a']-t0),round(b['b']-t0)] for b in fuse.blocks(H) if b['kind']=='radio' and b['a']>t0]
 g=np.arange(t0-19*3600,end,900.); g=g[(g>S[2][0])]; X=H[-1].at(np.arange(t0,H[-1].S[-1][-1]['t'],1200.),False)[:,:3]
 u=np.array([sky.sun(t)/np.linalg.norm(sky.sun(t)) for t in g[::12]])
-out=dict(t0=t0,photos=ph,sessions=ses,track=track,true=[[round(t-t0)]+f(T(t),0) for t in g],moon=[[round(t-t0)]+f(sky.moon(t),0) for t in g],sun=[[round(t-t0)]+f(v,4) for t,v in zip(g[::12],u)],best=f(X,0),end=round(end-t0),score=dict(filter=sc['filter'],smooth=sc['smooth'],flyby=sc['flyby'],coast=sc['coast'],photos=sc['photos']))
+out=dict(track2=radio2,passes=passes,radio=dict(ends=[next(r['miss'] for r in sf['both'] if r['kind']=='photo' and r['lab']=='end' and abs(r['t']-p.S[-1][-1]['t'])<2) for p in H],smooth=sf['smooth'],flyby=sf['flyby'],low=sf['low']),t0=t0,photos=ph,sessions=ses,track=track,true=[[round(t-t0)]+f(T(t),0) for t in g],moon=[[round(t-t0)]+f(sky.moon(t),0) for t in g],sun=[[round(t-t0)]+f(v,4) for t,v in zip(g[::12],u)],best=f(X,0),end=round(end-t0),score=dict(filter=sc['filter'],smooth=sc['smooth'],flyby=sc['flyby'],coast=sc['coast'],photos=sc['photos']))
 P0=dict(f=P[0],p=P.tolist()); out['cam']=P0
 json.dump(out,open('web/data.json','w'),default=float); s=json.dumps(out,default=float,separators=(',',':')); open('web/data.js','w').write('window.D='+s); print(len(s),len(ph),[ (q['i'],q['kind']) for q in ph])

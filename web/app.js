@@ -6,7 +6,7 @@ const day=t=>{const d=new Date((D.t0+t)*1e3);return `April ${d.getUTCDate()}, ${
 const near=(A,t)=>{let a=0,b=A.length-1;while(b-a>1){const m=a+b>>1;A[m][0]<=t?a=m:b=m}return a};
 const at3=(A,t)=>{const i=near(A,t),p=A[i],q=A[Math.min(i+1,A.length-1)],u=clamp((t-p[0])/((q[0]-p[0])||1),0,1);return new V(...[1,2,3].map(k=>(p[k]+(q[k]-p[k])*u)*K))};
 const S=D.sessions,byS=S.map((_,k)=>D.photos.filter(p=>p.k===k)),name=k=>S[k].b==="moon"?"the Moon":"Earth",R=k=>S[k].b==="moon"?1737.4:6371;
-const seg=S.map((_,k)=>D.track.filter(r=>r[1]===k));
+const segP=S.map((_,k)=>D.track.filter(r=>r[1]===k)),segR=S.map((_,k)=>D.track2.filter(r=>r[1]===k));let seg=segP,radioOn=false;
 // playback: photo sessions slow down to one photo at a time, the coasts between go quickly
 const PER=2.6,plan=[];let T=0;S.forEach((s,k)=>{const n=byS[k].length*PER;plan.push({k,s:T,e:T+n,a:s.a,b:s.z,photo:true});T+=n;const b=k+1<S.length?S[k+1].a:D.end,h=Math.max(3.5,(b-s.z)/3600*.17);plan.push({k,s:T,e:T+h,a:s.z,b,photo:false});T+=h});
 const TOTAL=T;let clock=0,playing=true,mode="trip",mine=null,fitK=null;
@@ -29,7 +29,7 @@ const earth=new THREE.Mesh(new THREE.SphereGeometry(6.371,64,48),lit(tl.load(EAR
 const line=(pts,color,o,dash)=>{const g=new THREE.BufferGeometry().setFromPoints(pts),l=new THREE.Line(g,dash?new THREE.LineDashedMaterial({color,transparent:true,opacity:o,dashSize:3,gapSize:2.4}):new THREE.LineBasicMaterial({color,transparent:true,opacity:o}));if(dash)l.computeLineDistances();l.frustumCulled=false;sc.add(l);return l};
 const pt=r=>new V(r[1]*K,r[2]*K,r[3]*K),trueL=line(D.true.map(pt),NASA,.95),moonL=line(D.moon.map(pt),0x9aa3ad,.28,true);
 // the path as believed at the time, one line per stretch between sessions
-const eye=seg.map(A=>line(A.map(r=>new V(r[2]*K,r[3]*K,r[4]*K)),EYE,1));
+const mk=G=>G.map(A=>line(A.map(r=>new V(r[2]*K,r[3]*K,r[4]*K)),EYE,1)),eyeP=mk(segP),eyeR=mk(segR);let eye=eyeP;const beam=line([new V,new V],0x9be28f,.9),hearing=t=>radioOn&&D.passes.some(([a,b])=>t>=a&&t<=b);
 const N=1800,gs=[];{let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647,n=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());for(let i=0;i<N;i++)gs.push([n(),n(),n()])}
 const cg=new THREE.BufferGeometry();cg.setAttribute("position",new THREE.Float32BufferAttribute(new Float32Array(N*3),3));const cm=new THREE.PointsMaterial({color:EYE,size:2.4,sizeAttenuation:false,transparent:true,opacity:.6,depthWrite:false}),cloud=new THREE.Points(cg,cm);cloud.frustumCulled=false;sc.add(cloud);
 const dotTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#fff";g.beginPath();g.arc(32,32,26,0,7);g.fill();return new THREE.CanvasTexture(c)})();
@@ -55,6 +55,7 @@ function draw3(w){
   const gm=(280.46062+360.98564737*((D.t0+t)/86400+2440587.5-2451545))*Math.PI/180;earth.quaternion.setFromAxisAngle(new V(0,0,1),gm).multiply(new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),Math.PI/2));
   const L=w.L,P=cg.attributes.position,a=P.array;gs.forEach(([x,y,z],i)=>{a[3*i]=w.mean.x+L[0]*x+L[1]*y+L[2]*z;a[3*i+1]=w.mean.y+L[3]*x+L[4]*y+L[5]*z;a[3*i+2]=w.mean.z+L[6]*x+L[7]*y+L[8]*z});P.needsUpdate=true;
   const tr=at3(D.true,t);dN.position.copy(tr);dE.position.copy(w.mean);dN.visible=nasaOn();trueL.visible=nasaOn();
+  (radioOn?eyeP:eyeR).forEach(l=>l.visible=false);beam.visible=!w.q&&hearing(t);if(beam.visible){const G=beam.geometry.attributes.position;G.setXYZ(0,0,0,0);G.setXYZ(1,w.mean.x,w.mean.y,w.mean.z);G.needsUpdate=true}
   eye.forEach((l,k)=>{const now=w.p.photo?w.p.k-1:w.p.k;l.visible=k<=now;const A=seg[k];l.geometry.setDrawRange(0,k<now?A.length:k===now?(w.p.photo?A.length:near(A,t)+2):0);l.material.opacity=k===now?1:.55});
   const px=v=>v*2*Math.tan(cam.fov*Math.PI/360)/r.height;[dN,dE].forEach(s=>s.scale.setScalar(px(s.userData.px)));
   if(lE){[lE,lM].forEach(l=>l.scale.set(px(142),px(20),1));lE.position.copy(earth.position);lM.position.copy(moon.position);const off=(l,rad)=>{const dd=cam.position.distanceTo(l.position),pr=rad/(dd*Math.tan(cam.fov*Math.PI/360))*r.height/2;l.center.set(-(pr+8)/142,.5)};off(lE,6.4);off(lM,1.75)}
@@ -73,8 +74,9 @@ function words(w){
   put($("#miss"),w.p.photo?(w.p.k===0&&w.i<3?"Could be anywhere":`Fixing position`):`Off by ${nf(m)} km`);
   put($("#when"),w.p.photo?`${day(w.t)} UTC. Photo ${w.i+1} of ${byS[w.p.k].length}`:`${day(w.t)} UTC. It expected about ${nf(e)} km`);
   if(mine)return;const k=w.p.k;let s;
-  if(!w.q){const nx=k+1<S.length?Math.round((S[k+1].a-w.t)/3600):0;s=k+1<S.length?`No photos now. Coasting on gravity alone. Next photos in ${nx} hour${nx===1?"":"s"}.`:"Last photos taken. Coasting home to Earth."}
-  else if(w.q.kind==="stars")s=`Long exposure. ${name(k)[0].toUpperCase()+name(k).slice(1)} is blown out, but ${w.q.n} stars match the chart. Now it knows which way it is looking.${k===1||k===3?" The second blob is a reflection in the lens.":""}`;
+  if(!w.q&&hearing(w.t))s="The Dwingeloo telescope in the Netherlands hears the capsule. Its radio pitch shows changes in speed as small as 0.1 m/s.";
+  else if(!w.q){const nx=k+1<S.length?Math.round((S[k+1].a-w.t)/3600):0;s=k+1<S.length?`No photos now. Coasting on gravity alone. Next photos in ${nx<1?"under an hour":nx+" hour"+(nx===1?"":"s")}.`:"Last photos taken. Coasting home to Earth."}
+  else if(w.q.kind==="stars")s=`Long exposure. ${w.q.n} stars match the chart, so it knows which way it is looking.${k===1||k===3?" The second blob is a reflection in the lens.":""}`;
   else s=`${name(k)[0].toUpperCase()+name(k).slice(1)} is ${nf(w.q.rpx*2)} pixels wide, so it is ${nf(w.q.d)} km away. NASA says ${nf(w.q.true)}.`;put($("#cap"),s)}
 /* measure it yourself */
 const pic=$("#pic"),diskOf=k=>byS[k].filter(q=>q.kind==="disk").slice(-1)[0];let shown=null,vw=null,grab=null;
@@ -89,25 +91,25 @@ function photo(w){const q=mine?fitK:w.q||shown||byS[w.p.k][byS[w.p.k].length-1];
 /* timeline: how far off, on a log scale */
 const ln=$("#line");let base=null,bw=0;const LX=t=>ln.width*(.021+.955*(t/D.end)),lo=1,hi=5,LY=v=>{const h=ln.height;return h-24*bw-(clamp(Math.log10(Math.max(v,1)),lo,hi)-lo)/(hi-lo)*(h-46*bw)};
 function strip(w){const r=ln.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(r.width*d),H=Math.round(r.height*d);bw=d;if(ln.width!==W||ln.height!==H||!base){ln.width=W;ln.height=H;base=document.createElement("canvas");base.width=W;base.height=H;const g=base.getContext("2d");g.font=`${14*d}px Atkinson, sans-serif`;
-    [[100,"100 km"],[10000,"10,000 km"]].forEach(([v,s])=>{g.strokeStyle="rgba(238,240,242,.12)";g.beginPath();g.moveTo(0,LY(v));g.lineTo(W,LY(v));g.stroke();g.fillStyle="#a9b1ba";g.textAlign="right";g.fillText(s,W-8*d,LY(v)-5*d)});g.textAlign="left";
+    [[100,"100 km"],[10000,"10,000 km"]].forEach(([v,s])=>{g.strokeStyle="rgba(238,240,242,.12)";g.beginPath();g.moveTo(0,LY(v));g.lineTo(W,LY(v));g.stroke();g.fillStyle="#a9b1ba";g.textAlign="right";g.fillText(s,W-8*d,LY(v)-5*d)});g.textAlign="left";if(radioOn)D.passes.forEach(([a,b])=>{g.fillStyle="rgba(155,226,143,.16)";g.fillRect(LX(a),18*d,LX(b)-LX(a),H-42*d);g.fillStyle="#9be28f";g.fillRect(LX(a),18*d,LX(b)-LX(a),3*d)});
     S.forEach((s,k)=>{g.fillStyle="rgba(255,255,255,.75)";g.fillRect(LX(s.a)-1*d,18*d,2.5*d,H-42*d)});
     for(let i=0;i<9;i++){const t=Date.UTC(2026,3,4+i)/1e3-D.t0;if(t<D.end){g.fillStyle="#a9b1ba";g.fillText(`April ${4+i}`,LX(t)+4*d,H-7*d);g.fillRect(LX(t),H-20*d,d,16*d)}}
     seg.forEach(A=>{g.fillStyle="rgba(255,179,71,.2)";g.beginPath();g.moveTo(LX(A[0][0]),LY(1));A.forEach(q=>g.lineTo(LX(q[0]),LY(Math.hypot(...q.slice(5,14)))));g.lineTo(LX(A[A.length-1][0]),LY(1));g.fill();g.strokeStyle="#ffb347";g.lineWidth=2.2*d;g.beginPath();A.forEach((q,i)=>i?g.lineTo(LX(q[0]),LY(q[14])):g.moveTo(LX(q[0]),LY(q[14])));g.stroke()});
-    g.fillStyle="#ffb347";g.fillText("Real miss",LX(0)+12*d,14*d);const a=g.measureText("Real miss").width;g.fillStyle="rgba(255,179,71,.65)";g.fillText("Shaded: what it expected",LX(0)+a+28*d,14*d);const b=g.measureText("Shaded: what it expected").width;g.fillStyle="#fff";g.fillText("White bars: photos",LX(0)+a+b+48*d,14*d)}
+    g.fillStyle="#ffb347";g.fillText("Real miss",LX(0)+12*d,14*d);const a=g.measureText("Real miss").width;g.fillStyle="rgba(255,179,71,.65)";g.fillText("Shaded: what it expected",LX(0)+a+28*d,14*d);const b=g.measureText("Shaded: what it expected").width;g.fillStyle="#fff";g.fillText("White bars: photos",LX(0)+a+b+48*d,14*d);if(radioOn){const c=g.measureText("White bars: photos").width;g.fillStyle="#9be28f";g.fillText("Green: radio telescope listening",LX(0)+a+b+c+68*d,14*d)}}
   const g=ln.getContext("2d");g.clearRect(0,0,ln.width,ln.height);g.drawImage(base,0,0);g.fillStyle="#fff";const x=LX(w.t);g.fillRect(x-d,16*d,2*d,ln.height-36*d);g.beginPath();g.arc(x,16*d,5*d,0,7);g.fill()}
 const seekT=t=>{const p=plan.find(p=>t<=p.b)||plan[plan.length-1];clock=clamp(p.s+(t-p.a)/((p.b-p.a)||1)*(p.e-p.s),0,TOTAL-.01);dirty=true};
 let dl=false;const lp=e=>{const r=ln.getBoundingClientRect();if(mine)$("#fit").click();seekT(clamp(((e.clientX-r.left)/r.width-.021)/.955,0,1)*D.end)};ln.addEventListener("pointerdown",e=>{dl=true;ln.setPointerCapture(e.pointerId);lp(e)});ln.addEventListener("pointermove",e=>dl&&lp(e));ln.addEventListener("pointerup",()=>dl=false);
 /* controls */
 function play(v){playing=v;$("#play").textContent=v?"Pause":"Play"}$("#play").onclick=()=>{if(mine)$("#fit").click();else{if(!playing&&clock>=TOTAL-.05)clock=0;play(!playing)}};
 $("#jump").innerHTML=S.map((s,k)=>`<button data-k="${k}">${day(s.a).split(",")[0].replace("April","Apr")}${k===5?" pm":k===4?" am":""}</button>`).join("");$("#jump").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;if(mine)$("#fit").click();clock=plan[2*k].s;play(true)};
-$("#view").onchange=e=>{mode=e.target.value;if(mode==="moon"&&!mine)seekT(S[2].z+64000);view.zoom=1;dirty=true};$("#nasa").onchange=()=>dirty=true;addEventListener("resize",()=>{base=null;dirty=true});
+$("#view").onchange=e=>{mode=e.target.value;if(mode==="moon"&&!mine)seekT(S[2].z+64000);view.zoom=1;dirty=true};$("#radio").onchange=e=>{radioOn=e.target.checked;seg=radioOn?segR:segP;eye=radioOn?eyeR:eyeP;base=null;dirty=true};if(new URLSearchParams(location.search).has("radio")){$("#radio").checked=true;$("#radio").onchange({target:$("#radio")})}$("#nasa").onchange=()=>dirty=true;addEventListener("resize",()=>{base=null;dirty=true});
 const q0=new URLSearchParams(location.search);if(q0.has("t")){clock=clamp(+q0.get("t"),0,TOTAL-.01);play(false)}if(q0.get("view")){mode=q0.get("view");$("#view").value=mode}
 D.photos.forEach((p,i)=>setTimeout(()=>Photo.img(p.i),i*60));
 let last=performance.now();function tick(now){const dt=Math.min(.1,(now-last)/1e3);last=now;if(playing){clock+=dt;if(clock>=TOTAL-.02){clock=TOTAL-.02;play(false)}}const w=where(clock);if(scrollY<innerHeight){draw3(w);photo(w);strip(w)}words(w);document.querySelectorAll("#jump button").forEach((b,k)=>b.setAttribute("aria-pressed",k===w.p.k));requestAnimationFrame(tick)}
 window.APP={where,plan,seek:c=>{clock=c},get clock(){return clock},play,view};
 /* below the fold */
 const F=D.score.filter,row=(k,t)=>F.find(f=>f.session===k&&f.kind===t);
-$("#tab tbody").innerHTML=S.map((s,k)=>{const f=row(k,"session"),q=diskOf(k),c=D.score.coast[k];return `<tr><td>${day(s.a)}${k===0?" (practice)":""}</td><td>${name(k)}</td><td>${nf(q.true)} km</td><td>${nf(f.miss)} km</td><td>${nf(f.sigma)} km</td><td>${k?nf(c)+" km":""}</td></tr>`}).join("");
+$("#tab tbody").innerHTML=S.map((s,k)=>{const f=row(k,"session"),q=diskOf(k),c=D.score.coast[k];return `<tr><td>${day(s.a)}${k===0?" (practice)":""}</td><td>${name(k)}</td><td>${nf(q.true)} km</td><td>${nf(f.miss)} km</td><td>${nf(f.sigma)} km</td><td>${k?nf(c)+" km":""}</td><td>${nf(D.radio.ends[k])} km</td></tr>`}).join("");
 const fb=D.score.flyby[0];$("#facts").innerHTML=`<li><b>Calling the pass behind the Moon.</b> On April 6, 22 hours ahead, it predicted a closest height of ${nf(fb.h)} km. NASA's path says ${nf(fb.h_true)}. It was ${Math.round(Math.abs(fb.t-fb.t_true))} seconds out.</li><li><b>Knowing which world it sees.</b> I told it only that the first session showed Earth. After that it tries both and keeps the one gravity allows. It was right all five times.</li><li><b>A 35 mm lens.</b> No lens data was given. 2,786 star sightings show the focal length is 34.98 mm.</li>`;
 document.querySelectorAll("[data-shot]").forEach(c=>{const q=D.photos.find(p=>p.i==c.dataset.shot);Photo.draw(c,q,c.dataset.zoom?1:0,1,null)});
 {const c=$("#grav"),d=2;c.width=720;c.height=569;const g=c.getContext("2d"),X=v=>[v.dot(xAx),v.dot(yAx)],P=D.true.map(pt).map(X),x0=-60,s=c.width/500,tx=p=>[(p[0]-x0)*s+10,c.height/2+30-p[1]*s];g.strokeStyle="#ffb347";g.lineWidth=2.5;g.beginPath();P.forEach((p,i)=>i?g.lineTo(...tx(p)):g.moveTo(...tx(p)));g.stroke();g.fillStyle="#7cc7ff";g.beginPath();g.arc(...tx([0,0]),9,0,7);g.fill();g.fillStyle="#cfd4da";g.beginPath();g.arc(...tx(X(mv(277000))),6,0,7);g.fill();g.font="22px Atkinson, sans-serif";g.fillText("Earth",tx([0,0])[0]-24,tx([0,0])[1]+38);const mm=tx(X(mv(277000)));g.fillText("Moon",mm[0]-60,mm[1]+36);S.forEach(s=>{const p=tx(X(at3(D.true,(s.a+s.z)/2)));g.fillStyle="#fff";g.beginPath();g.arc(...p,6,0,7);g.fill()});g.fillStyle="#a9b1ba";g.fillText("White dots: photo sessions",16,32)}

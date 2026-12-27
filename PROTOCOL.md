@@ -26,3 +26,12 @@
 - Error bars allow unknown small pushes of about 1 m/s in each gap. No burn times or sizes are used.
 - Two more scores: closest pass behind the Moon (time and height) predicted from photos up to April 6 00:37, and the height of the lowest point of the return path predicted from photos up to April 10 16:27.
 - Earth's visible edge (14.1 km of air plus 0.48 pixel of blur) was set on April 2 and 3. The Moon's blur (0.2 pixel) is a guess with a 0.3 pixel allowance.
+
+# Second study: photos plus a volunteer radio telescope (rules set Dec 27, 2026, before scoring)
+
+The photo-only score above stays as it is. This is reported beside it. By now I had seen the photo-only score on the test dates, so these dates are no longer unseen for the photo part. No radio-based path had been compared with NASA's on them.
+
+- Added data: one-second frequency readings from the Dwingeloo telescope (CAMRAS), one kept every ten minutes. Each recording gets its own unknown constant offset. Recordings of the free-running transmitter are left out. Allowed error 1.5 Hz.
+- Photo measurements, edge corrections and error allowances are not changed. One unknown push of about 1 m/s is allowed in every quiet gap of over two hours.
+- Checked on April 3 only: the readings match NASA's path to 0.8 Hz.
+- Scores, once: position error at the end of every photo or radio session from data up to then; share inside the 95% region; the whole trip looking back; the pass behind the Moon as predicted on April 6 after that morning's session; the lowest point of the return path.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home by eye: Artemis II, found from its own photos</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <section id="stage">
@@ -18,6 +18,7 @@
     <div id="jump" role="group" aria-label="Photo sessions"></div>
     <label>View <select id="view"><option value="trip">Whole trip</option><option value="moon">Behind the Moon</option><option value="ride">Follow the capsule</option></select></label>
     <label><input type="checkbox" id="nasa" checked> NASA's path</label>
+    <label><input type="checkbox" id="radio"> Add a radio telescope</label>
   </div>
   <canvas id="line" aria-label="How far off the photos were, over the whole trip"></canvas>
 </section>
@@ -30,15 +31,19 @@
     </div></section>
   <section><h2>How close did it get?</h2>
     <p class="wide">I locked the method after practising on April 2 and 3, then opened NASA's path for the other dates and scored it once.</p>
-    <table id="tab"><thead><tr><th>Photos taken</th><th>Looking at</th><th>Distance to it</th><th>Position off by</th><th>It expected</th><th>Without new photos</th></tr></thead><tbody></tbody></table>
+    <table id="tab"><thead><tr><th>Photos taken</th><th>Looking at</th><th>Distance to it</th><th>Position off by</th><th>It expected</th><th>Without new photos</th><th>Photos plus radio</th></tr></thead><tbody></tbody></table>
     <ul id="facts"></ul></section>
+  <section><h2>Then I gave it ears</h2>
+    <p class="wide">Volunteers at the Dwingeloo radio telescope in the Netherlands recorded the capsule's signal and published it. As it speeds up or slows down, the pitch shifts. Photos are weak on distance and radio is strong on speed, so they cover for each other.</p>
+    <ul><li><b>Typical error over the whole trip fell from 181 km to 48 km.</b></li><li>The error bars got honest: 97% of the trip is inside the 95% range, up from 77%.</li><li>The lowest point of the return path is now 16 km too low, instead of 28 km too high. Still not good enough to land by.</li><li>It did not help everywhere. The predicted height of the Moon pass got slightly worse, 36 km off instead of 25.</li></ul>
+    <p class="wide">I locked this version and scored it once too. By then I had seen the photo results, so those dates were new only for the radio. I left out the telescope's April 8 recording by mistake. Adding it afterwards gives 51 km instead of 48, and a lowest point 34 km too low.</p></section>
   <section><h2>What to know</h2>
-    <ul><li>All 15 checks on the test dates landed inside the filter's 95% range. Looking back over the whole trip with every photo, only 77% did, so its error bars are a little too tight there.</li>
+    <ul><li>All 15 checks on the test dates landed inside the filter's 95% range. Looking back over the whole trip with photos alone, only 77% did, so those error bars are too tight.</li>
     <li>April 4 was the weakest session. The Moon was only 150 pixels wide, so its distance came out 731 km short.</li>
     <li>This could not aim a landing. From the last photos, the capsule's lowest point comes out 28 km too high.</li>
     <li>Earth's air makes it look slightly too big. I set that correction on the two practice days, using NASA's path.</li>
     <li>NASA's own navigation used radio tracking. This is my method on NASA's public photos, not theirs.</li></ul>
-    <p class="src">Photos: <a href="https://doi.org/10.17189/hzev-nq50">NASA Planetary Data System</a>. Path: NASA Johnson Space Center. Moon, Earth and Sun positions: NASA JPL Horizons. Stars: HYG catalogue. <a href="https://github.com/Emmett-Smith/home-by-eye">Code and full method</a></p></section>
+    <p class="src">Photos: <a href="https://doi.org/10.17189/hzev-nq50">NASA Planetary Data System</a>. Path: NASA Johnson Space Center. Moon, Earth and Sun positions: NASA JPL Horizons. Radio: <a href="https://data.camras.nl/artemis2/">CAMRAS Dwingeloo</a>, CC BY 4.0. Stars: HYG catalogue. <a href="https://github.com/Emmett-Smith/home-by-eye">Code and full method</a></p></section>
 </main>
 <script src="three.js"></script><script src="earth.js"></script><script src="data.js"></script><script src="photo.js"></script><script src="app.js"></script>
 </body></html>

@@ -5,3 +5,4 @@ scratch/
 .venv/
 *.o
 data/hip.csv
+data/radio/

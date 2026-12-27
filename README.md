@@ -25,6 +25,22 @@ I practised on April 2 and 3, locked the method, then opened NASA's path for the
 
 ![Stars matched around an overexposed Earth](screenshots/stars.jpg)
 
+## Then I gave it ears
+
+Volunteers at the [Dwingeloo radio telescope](https://data.camras.nl/artemis2/) in the Netherlands recorded the capsule's signal and published it. Its pitch shifts as the capsule speeds up or slows down. Photos are weak on distance and radio is strong on speed, so they cover for each other.
+
+| | Photos alone | Photos plus radio |
+| --- | ---: | ---: |
+| Typical error over the whole trip | 181 km | **48 km** |
+| Share of the trip inside the 95% range | 77% | **97%** |
+| April 4, the weakest session | 763 km | **64 km** |
+| Height of the Moon pass, predicted that morning | **25 km off** | 36 km off |
+| Lowest point of the return path | 28 km too high | 16 km too low |
+
+This version was also locked and scored once. By then I had seen the photo results, so the dates were new only for the radio. I also left out the telescope's April 8 recording by mistake. Adding it afterwards, with nothing else changed, gives 51 km instead of 48, and a lowest point 34 km too low instead of 16.
+
+![The radio telescope listening while the cloud shrinks](screenshots/radio.jpg)
+
 ## How it works
 
 1. **Stars say which way.** Long exposures drown Earth or the Moon in light but show stars around it. A solver matches them to a star chart with no first guess.
@@ -39,9 +55,9 @@ You can try step 2 yourself on a real photo:
 
 ## What to know
 
-- All 15 checks on the test dates landed inside the filter's 95% range. Looking back over the whole trip with every photo, 77% did, so those error bars are too tight.
+- All 15 checks on the test dates landed inside the filter's 95% range. Looking back over the whole trip with photos alone, 77% did, so those error bars are too tight.
 - April 4 was weakest. The Moon was only 150 pixels wide, and its distance came out 731 km short.
-- It could not aim a landing. From the last photos, the lowest point of the return path comes out 28 km too high.
+- It could not aim a landing. From the last photos, the lowest point of the return path comes out 28 km too high, or 16 km too low with radio.
 - Earth's air makes it look slightly too big. I set that correction on the practice days, using NASA's path.
 - After the one scoring run I fixed a crash in the score script, caused by a 12 second gap in NASA's file. The method did not change.
 - NASA navigated with radio tracking, and its camera work was separate. This is my method on NASA's public photos.
@@ -57,6 +73,8 @@ sh data/download.sh                      # 404 raw photos, 2.1 GB
 mkdir -p scratch && .venv/bin/python solve.py      # finds the lens from stars alone
 .venv/bin/python calibrate.py && .venv/bin/python attitude.py && .venv/bin/python limb.py
 .venv/bin/python filter.py && .venv/bin/python score.py
+mkdir -p data/radio && (cd data/radio && for d in 02 03 04 05 06 07 09; do curl -fO https://data.camras.nl/artemis2/CAMRAS_Dwingeloo_202604$d.tdm; done)
+.venv/bin/python score_fused.py          # photos plus radio
 ```
 
-[The rules, written before scoring](PROTOCOL.md). Photos: [NASA Planetary Data System](https://doi.org/10.17189/hzev-nq50). Path: NASA Johnson Space Center. Moon, Earth and Sun: NASA JPL Horizons. Moon picture: NASA Scientific Visualization Studio. Stars: [HYG database](https://github.com/astronexus/HYG-Database), CC BY-SA 4.0.
+[The rules, written before scoring](PROTOCOL.md). Photos: [NASA Planetary Data System](https://doi.org/10.17189/hzev-nq50). Path: NASA Johnson Space Center. Moon, Earth and Sun: NASA JPL Horizons. Radio: CAMRAS Dwingeloo, CC BY 4.0. Moon picture: NASA Scientific Visualization Studio. Stars: [HYG database](https://github.com/astronexus/HYG-Database), CC BY-SA 4.0.
