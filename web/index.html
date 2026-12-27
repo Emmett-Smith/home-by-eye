@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home by eye: Artemis II, found from its own photos</title>
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<section id="stage">
+  <canvas id="gl" aria-label="3D view of Earth, the Moon and the capsule's path"></canvas>
+  <header><h1>Home by eye</h1><p>Artemis II flew around the Moon in April 2026. This finds where it was using only the photos its navigation camera took. No radio, no GPS, no starting point.</p></header>
+  <div id="now" role="status"><b id="miss"></b><span id="when"></span></div>
+  <figure id="photo"><canvas id="pic" aria-label="Photo from the capsule's navigation camera"></canvas><figcaption id="cap"></figcaption>
+    <div id="fitbar"><button id="fit">Measure it yourself</button><span id="fitsay"></span></div></figure>
+  <div id="close"><p><b>Close-up</b> <span id="scale"></span></p></div>
+  <div id="bar">
+    <button id="play" class="main">Pause</button>
+    <div id="jump" role="group" aria-label="Photo sessions"></div>
+    <label>View <select id="view"><option value="trip">Whole trip</option><option value="moon">Behind the Moon</option><option value="ride">Follow the capsule</option></select></label>
+    <label><input type="checkbox" id="nasa" checked> NASA's path</label>
+  </div>
+  <canvas id="line" aria-label="How far off the photos were, over the whole trip"></canvas>
+</section>
+<main>
+  <section><h2>How a photo becomes a position</h2>
+    <div class="steps">
+      <div><canvas data-shot="201"></canvas><h3>Stars say which way</h3><p>A long exposure drowns Earth in light but shows stars at the edges. Matching them to a star chart gives the camera's direction to about a thousandth of a degree.</p></div>
+      <div><canvas data-shot="203" data-zoom="1"></canvas><h3>Size says how far</h3><p>Five seconds later, a short exposure shows Earth itself. Its width gives the distance. One pixel of error in its radius is 750 km.</p></div>
+      <div><canvas id="grav"></canvas><h3>Gravity joins the dots</h3><p>Only one path through the pull of Earth, Moon and Sun fits every photo. That turns six short photo sessions into a whole trip.</p></div>
+    </div></section>
+  <section><h2>How close did it get?</h2>
+    <p class="wide">I locked the method after practising on April 2 and 3, then opened NASA's path for the other dates and scored it once.</p>
+    <table id="tab"><thead><tr><th>Photos taken</th><th>Looking at</th><th>Distance to it</th><th>Position off by</th><th>It expected</th><th>Without new photos</th></tr></thead><tbody></tbody></table>
+    <ul id="facts"></ul></section>
+  <section><h2>What to know</h2>
+    <ul><li>All 15 checks on the test dates landed inside the filter's 95% range. Looking back over the whole trip with every photo, only 77% did, so its error bars are a little too tight there.</li>
+    <li>April 4 was the weakest session. The Moon was only 150 pixels wide, so its distance came out 731 km short.</li>
+    <li>This could not aim a landing. From the last photos, the capsule's lowest point comes out 28 km too high.</li>
+    <li>Earth's air makes it look slightly too big. I set that correction on the two practice days, using NASA's path.</li>
+    <li>NASA's own navigation used radio tracking. This is my method on NASA's public photos, not theirs.</li></ul>
+    <p class="src">Photos: <a href="https://doi.org/10.17189/hzev-nq50">NASA Planetary Data System</a>. Path: NASA Johnson Space Center. Moon, Earth and Sun positions: NASA JPL Horizons. Stars: HYG catalogue. <a href="https://github.com/Emmett-Smith/home-by-eye">Code and full method</a></p></section>
+</main>
+<script src="three.js"></script><script src="earth.js"></script><script src="data.js"></script><script src="photo.js"></script><script src="app.js"></script>
+</body></html>

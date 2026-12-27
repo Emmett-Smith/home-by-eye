@@ -1,0 +1,7 @@
+data/*.tif
+data/tif/
+data/raw/
+scratch/
+.venv/
+*.o
+data/hip.csv
